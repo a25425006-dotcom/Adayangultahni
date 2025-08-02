@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Selamat Ulang Tahun!</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: linear-gradient(to bottom, #000428, #004e92);
+      color: white;
+      font-family: 'Comic Sans MS', cursive;
+    }
+
+    .stars {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: url('https://i.ibb.co/FnRZH3h/stars.png') repeat;
+      z-index: 0;
+      animation: moveStars 60s linear infinite;
+    }
+
+    @keyframes moveStars {
+      from { background-position: 0 0; }
+      to { background-position: -10000px 5000px; }
+    }
+
+    .cake {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+    }
+
+    .layer {
+      width: 200px;
+      height: 60px;
+      background-color: pink;
+      border: 4px solid #fff;
+      border-radius: 20px;
+      margin: 10px auto;
+      opacity: 0;
+      animation: drop 1s forwards;
+    }
+
+    .layer:nth-child(1) {
+      animation-delay: 0.5s;
+      width: 240px;
+    }
+    .layer:nth-child(2) {
+      animation-delay: 1.5s;
+      width: 180px;
+    }
+    .layer:nth-child(3) {
+      animation-delay: 2.5s;
+      width: 120px;
+    }
+
+    @keyframes drop {
+      0% { transform: translate(-50%, -300px); opacity: 0; }
+      100% { transform: translate(-50%, 100px); opacity: 1; }
+    }
+
+    .candle {
+      width: 10px;
+      height: 30px;
+      background: orange;
+      margin: auto;
+      border-radius: 5px;
+      position: relative;
+      top: -20px;
+      animation: fadeIn 1s 3.5s forwards;
+      opacity: 0;
+    }
+
+    .flame {
+      width: 10px;
+      height: 10px;
+      background: yellow;
+      border-radius: 50%;
+      position: absolute;
+      top: -10px;
+      left: 0;
+      right: 0;
+      margin: auto;
+      animation: flicker 0.2s infinite alternate;
+    }
+
+    @keyframes flicker {
+      from { transform: scale(1); }
+      to { transform: scale(1.2); }
+    }
+
+    .text {
+      position: absolute;
+      font-size: 50px;
+      font-weight: bold;
+      top: 30%;
+      white-space: nowrap;
+      animation: slideIn 2s ease-out forwards;
+      transform: translateX(-100%);
+    }
+
+    @keyframes slideIn {
+      to { transform: translateX(10%); }
+    }
+
+    .balloon {
+      position: absolute;
+      bottom: -100px;
+      width: 40px;
+      height: 60px;
+      background: red;
+      border-radius: 50% 50% 50% 50%;
+      animation: float 6s infinite ease-in;
+      z-index: 1;
+    }
+
+    .balloon::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      width: 2px;
+      height: 20px;
+      background: white;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-120vh); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="stars"></div>
+
+<!-- 🎂 KUE -->
+<div class="cake">
+  <div class="layer"></div>
+  <div class="layer"></div>
+  <div class="layer">
+    <div class="candle">
+      <div class="flame"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 🎈 BALON -->
+<div class="balloon" style="left: 20%; animation-delay: 1s;"></div>
+<div class="balloon" style="left: 40%; animation-delay: 2s;"></div>
+<div class="balloon" style="left: 60%; animation-delay: 3s;"></div>
+<div class="balloon" style="left: 80%; animation-delay: 4s;"></div>
+
+<!-- 🥳 TEKS -->
+<div class="text">🎉 Happy Birthday 🎉</div>
+
+<!-- 🔊 MUSIK -->
+<audio id="bg-music" autoplay loop>
+  <source src="laguultah.mp3" type="audio/mp3">
+  Your browser does not support the audio element.
+</audio>
+
+<!-- 🎆 CONFETTI -->
+<canvas id="confetti" style="position: fixed;top: 0;left: 0;width: 100vw;height: 100vh;pointer-events: none;z-index: 10;"></canvas>
+
+<script>
+  // Autoplay setelah klik
+  window.addEventListener('click', () => {
+    const audio = document.getElementById("bg-music");
+    audio.play();
+  }, { once: true });
+
+  // 🎆 CONFETTI
+  const canvas = document.getElementById('confetti');
+  const ctx = canvas.getContext('2d');
+  let pieces = [];
+  const colors = ['#ff0', '#f0f', '#0ff', '#0f0', '#f00', '#00f'];
+
+  function random(min, max) {
+    return Math.random() * (max - min) + min;
+  }
+
+  function createPiece() {
+    return {
+      x: Math.random() * canvas.width,
+      y: Math.random() * -20,
+      size: random(5, 12),
+      color: colors[Math.floor(Math.random() * colors.length)],
+      velocity: random(1, 4),
+      rotation: Math.random() * 360
+    };
+  }
+
+  function update() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      p.y += p.velocity;
+      p.rotation += 5;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rotation * Math.PI / 180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+      ctx.restore();
+    });
+    pieces = pieces.filter(p => p.y < canvas.height);
+    while (pieces.length < 150) {
+      pieces.push(createPiece());
+    }
+    requestAnimationFrame(update);
+  }
+
+  window.onload = () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    update();
+  };
+</script>
+
+</body>
+</html>
